@@ -146,6 +146,7 @@ header img.fi{height:24px;width:auto;border-radius:0;display:block}
 .fbox{padding:12px;border-color:#FF6B0055;background:linear-gradient(160deg,#ff6b0014,transparent 60%),var(--card)}.fbox h2{margin:0 0 10px}
 #newsH.card{padding:12px;border-color:#3b82f655}#newsH h2{margin:0 0 10px}.ngr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ngr .news{flex-direction:column;align-items:flex-start;gap:6px;margin:0;background:var(--card2);padding:10px}.ngr .news .ni{width:auto;height:auto;background:none;font-size:18px;justify-content:flex-start}.ngr .news img{width:100%;height:70px}
 #m p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}#m p.muted,#m .card p.muted{text-align:left}
+.grid.g4{grid-template-columns:repeat(2,1fr)}.grid.g4 .sc{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:12px;text-align:left;height:auto;min-height:0;aspect-ratio:auto;background:var(--card2);border-radius:14px}.grid.g4 .sc .ic{margin:0}.grid.g4 .scl{text-align:left;font-size:14px}
 </style></head><body>
 <header><button id="menu" aria-label="Menu" style="padding:4px 6px 4px 0;position:relative"><span class="rdot" id="menuDot" hidden style="position:absolute;top:0;right:2px"></span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="back" hidden aria-label="Voltar" style="font-size:34px;line-height:1;padding:0 8px 4px 2px;font-weight:400">‹</button><div class="brand"><div class="t">Auto<span>Link</span></div><img class="lc lcw" src="logo-car-white.png" alt=""><img class="lc lcb" src="logo-car.png" alt=""></div><span style="flex:1"></span><button id="famI" hidden aria-label="Família" style="padding:4px 6px;position:relative"><img class="fi lcw" src="fam-white.png" alt=""><img class="fi lcb" src="fam-black.png" alt=""></button><button id="srch" hidden aria-label="Buscar" style="color:var(--tx);padding:4px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="bell" hidden aria-label="Notificações" style="position:relative;color:var(--tx);padding:4px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="nb" id="bellN"></span></button><button id="out" hidden>Sair</button></header>
 <main id="m"></main>
@@ -204,10 +205,10 @@ function tabs(view,arg){const t=document.getElementById('tabs');if(!S||!TOP().in
   const cur=view===Home?'home':view===Garage?'garage':arg;
   const B=(k,i,l)=>`<button data-t="${k}" class="${cur===k?'on':''}">${ic(i)}${l}</button>`;
   t.innerHTML=`<button class="adbar" id="adb">${ic('mega','#FF6B00')}<div><b>Anuncie aqui</b><div class="muted">Alcance milhares de motoristas</div></div><span class="tag">AD</span></button><div class="trow">`
-   +B('home','home','Início')+B('garage','car','Garagem')+`<button class="scan" data-t="scan" aria-label="Escanear QR"><span>${ic('scan','#111',2.4)}</span></button>`+B('mercado','store','Mercado')+B('comunidade','users','Comunidade')+'</div>';
+   +B('home','home','Início')+B('garage','car','Garagem')+`<button class="scan" data-t="scan" aria-label="Escanear QR"><span>${ic('scan','#111',2.4)}</span></button>`+B('mercado','store','Mercado')+B('perfil','users','Perfil')+'</div>';
   t.querySelector('#adb').onclick=()=>go(Advertise);
   t.querySelector('#adb svg').style.cssText='width:28px;height:28px;flex:none';
-  t.querySelectorAll('.trow button').forEach(b=>b.onclick=()=>{const k=b.dataset.t;k==='scan'?startScan():k==='home'?go(Home):k==='garage'?go(Garage):go(Soon,k);});}
+  t.querySelectorAll('.trow button').forEach(b=>b.onclick=()=>{const k=b.dataset.t;k==='scan'?startScan():k==='home'?go(Home):k==='garage'?go(Garage):k==='perfil'?loadProfile().then(()=>go(ProfileForm,{})):go(Soon,k);});}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}
 const SOON='🚧 Funcionalidade em construção. Em breve!';
 function Soon(k){
@@ -253,14 +254,18 @@ function Home(){
   m.innerHTML=`<div id="danger"></div><div id="hero"><div class="hero"><div class="muted">Carregando...</div></div></div>
   <div id="awTimer"></div><div id="xtra"></div>
   <h2>🚨 Alertas na minha região <button class="link" id="raAll" style="display:inline;width:auto;margin:0 0 0 6px;font-size:14px">ver todos ›</button></h2><div id="rmap"></div>
-  <div class="card fbox"><h2>🧩 Funcionalidades</h2><div class="grid">
-   ${[['alerta','siren','Criar|alerta','#ef4444'],['acid','img:ic-crash.png','Avisar|acidente'],['hist','clock','Meu|histórico'],['meucarro','car','Meu|carro'],['perdi','carsearch','Roubo|ou furto','#f59e0b'],['fam','img:ic-fam.png','Compartilhar|carro'],['park','pin','Onde|estacionei','#f59e0b']]
-     .map(([k,i,l,c])=>`<button class="sc" data-k="${k}"><span class="ic">${i.startsWith('img:')?`<img src="${i.slice(4)}" alt="" style="width:34px;height:34px;object-fit:contain">`:ic(i,c||'#FF6B00')}</span><span class="scl">${l.replace('|','<br>')}</span></button>`).join('')}</div></div>
+  <div class="card fbox"><h2>O essencial</h2><div class="grid g4">
+   ${[['hist','msg','Conversas'],['away','clock','Ausência'],['perdi','carsearch','Roubo ou furto'],['fam','img:ic-fam.png','Compartilhar']]
+     .map(([k,i,l,c])=>`<button class="sc" data-k="${k}"><span class="ic">${i.startsWith('img:')?`<img src="${i.slice(4)}" alt="" style="width:34px;height:34px;object-fit:contain">`:ic(i,c||'#FF6B00')}</span><span class="scl">${l.replace('|','<br>')}</span></button>`).join('')}</div>
+   <button type="button" class="link" id="moreF" style="display:block;width:100%;text-align:left;margin-top:10px;font-weight:800">Ver mais funções ›<div class="muted" style="font-weight:400">Alertas, acidente, manutenção, documentos, calendário…</div></button>
+   <div class="grid" id="moreG" hidden style="margin-top:10px">${[['alerta','siren','Criar|alerta'],['acid','img:ic-crash.png','Avisar|acidente'],['meucarro','car','Meu|carro'],['man','wrench','Manu-|tenção'],['doc','doc','Docu-|mentos'],['cal','clock','Calen-|dário'],['park','pin','Onde|estacionei']]
+     .map(([k,i,l])=>`<button class="sc" data-k="${k}"><span class="ic">${i.startsWith('img:')?`<img src="${i.slice(4)}" alt="" style="width:34px;height:34px;object-fit:contain">`:ic(i,'#FF6B00')}</span><span class="scl">${l.replace('|','<br>')}</span></button>`).join('')}</div></div>
   <button class="card bx" id="bizC" style="--k:#FF6B00;margin-top:16px"><h2 style="margin:0 0 10px;text-align:left">🏢 Empresas e frotas</h2><div class="bxg"><span>🚚<br>Adesivos para a frota</span><span>⭐<br>Como estou dirigindo?</span><span>📊<br>Avaliações dos motoristas</span><span>🧾<br>Planos e preços</span></div><div class="bxf">Entrar na área da empresa ›</div></button>
   <button class="card bx" id="selC" style="--k:#22c55e"><h2 style="margin:0 0 10px;text-align:left">🛍️ Lojistas e vendedores</h2><div class="bxg"><span>🏪<br>Sua loja no Mercado</span><span>📦<br>Cadastre produtos</span><span>🚗<br>Venda seu carro ou peças</span><span>🧾<br>Planos e preços</span></div><div class="bxf">Entrar na área do lojista ›</div></button>
   <div id="newsH"></div>
   ${installTip()}`;
   let cars=[],idx=0;
+  $('#moreF').onclick=()=>{const g=$('#moreG');g.hidden=!g.hidden;$('#moreF').firstChild.textContent=g.hidden?'Ver mais funções ›':'Ver menos ‹';};
   $('#bizC').onclick=()=>go(Company);$('#selC').onclick=()=>go(Sellers);newsHome();$('#raAll').onclick=()=>go(RegionAlerts);
   m.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
     if(k==='alerta')return go(NewAlert);
@@ -372,17 +377,19 @@ function Car(car){
   const st=$('#st');
   if(car.stickerCode&&!car._swap){st.innerHTML=`<div class="card" style="text-align:center"><div class="muted">Adesivo ativo · placa ${esc(car.plate||'—')}</div><div class="code">${esc(car.stickerCode)}</div><button class="link" id="swapSt" style="font-size:13px">Ativar outro adesivo neste carro</button></div>`;
     $('#swapSt').onclick=()=>{if(confirm('Este carro já tem o adesivo '+car.stickerCode+'.\n\nAo ativar um adesivo novo, o anterior será DESATIVADO automaticamente.\n\nContinuar?')){car._swap=1;go(Car,car,false);}};}
-  else{st.innerHTML=`<div class="card"><b>Ativar adesivo AutoLink</b><ol class="muted" style="padding-left:18px;margin:6px 0 10px;line-height:1.6">
-    <li>Toque em <b>📷 Escanear o adesivo</b> e aponte para o QR code do adesivo.</li><li>Confira a <b>placa</b> do carro (ela fica vinculada a este adesivo).</li>
-    <li>Digite o <b>PIN de 6 números</b> que está no folheto da embalagem.</li><li>Toque em <b>Ativar adesivo</b>.</li>
-    <li>Cole o adesivo grande ao lado da <b>placa traseira</b> e o pequeno embaixo do <b>espelho do motorista</b>.</li></ol>
+  else{st.innerHTML=`<div class="card"><b>Ativar adesivo AutoLink</b>
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:10px"><span id="apS">Passo 1 de 3</span><span id="apP" style="color:var(--or)">33%</span></div>
+    <div style="height:8px;background:var(--card2);border-radius:99px;margin:6px 0 10px;overflow:hidden"><div id="apB" style="width:33%;height:100%;background:var(--or);border-radius:99px;transition:width .3s"></div></div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;font-size:12px;font-weight:800"><div id="ap1" style="flex:1;border:2px solid var(--or);border-radius:10px;padding:8px">1. Escanear</div><div id="ap2" style="flex:1;background:var(--card2);border-radius:10px;padding:8px;color:var(--mut)">2. Placa e PIN</div><div style="flex:1;background:var(--card2);border-radius:10px;padding:8px;color:var(--mut)">3. Pronto</div></div>
+    <p class="muted" style="margin:0 0 10px">O PIN está na página 2 do livreto do kit. Depois de ativar, cole o adesivo grande perto da placa traseira e o pequeno embaixo do espelho do motorista.</p>
     <button type="button" class="btn" id="scanSt" style="background:var(--card2);color:var(--tx);box-shadow:none;border:1px solid var(--line)">📷 Escanear o adesivo</button>
     <form id="sf"><input id="sc" placeholder="Código do adesivo (preenchido ao escanear)" maxlength="9" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="display:none">
     <div class="muted" id="scOk" style="margin-bottom:8px"></div>
     <input id="splate" placeholder="Placa do carro (obrigatório) ex: ABC1D23" maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" value="${esc(car.plate||'')}">
-    <input id="sp" placeholder="PIN (6 números)" inputmode="numeric" maxlength="6" type="password" autocomplete="off"><button class="btn">Ativar adesivo</button></form></div>`;
+    <input id="sp" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:28px;font-weight:900;letter-spacing:14px;text-align:center;font-family:monospace"><button class="btn">Ativar adesivo</button></form></div>`;
     $('#sc').oninput=e=>e.target.value=e.target.value.toUpperCase();
-    const setCode=c=>{$('#sc').value=c;$('#scOk').innerHTML='✅ Adesivo <b>'+esc(c)+'</b> lido. Agora digite o PIN.';$('#sp').focus();};
+    const setCode=c=>{$('#sc').value=c;$('#scOk').innerHTML='✅ Adesivo <b>'+esc(c)+'</b> lido. Agora confira a placa e digite o PIN.';$('#apS').textContent='Passo 2 de 3';$('#apP').textContent='66%';$('#apB').style.width='66%';
+      $('#ap1').style.cssText='flex:1;background:#14532d;color:#86efac;border-radius:10px;padding:8px';$('#ap1').textContent='✓ Lido';$('#ap2').style.cssText='flex:1;border:2px solid var(--or);border-radius:10px;padding:8px';$('#sp').focus();};
     const pend=sessionStorage.getItem('al_activate');if(pend){setCode(pend);sessionStorage.removeItem('al_activate');}
     $('#scanSt').onclick=()=>scanCode(setCode);
     $('#sf').insertAdjacentHTML('beforeend','<button type="button" class="link" id="typeC" style="font-size:13px">Não consigo escanear: digitar o código</button>');
