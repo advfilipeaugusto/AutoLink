@@ -43,12 +43,12 @@ function ProfileForm(opt = {}) {
    <div class="muted" style="margin:8px 0 4px">Contato</div>
    <input value="${esc(S.email || '')}" disabled title="E-mail da conta">
    <input id="pt" placeholder="Telefone / WhatsApp (com DDD)" inputmode="tel" value="${esc(p.phone || '')}" required maxlength="20">
-   <div class="muted" style="margin:8px 0 4px">Endereço</div>
+   <div class="muted" style="margin:8px 0 4px">Endereço (opcional: só é usado para enviar adesivo de reposição)</div>
    <input id="pc" placeholder="CEP" inputmode="numeric" value="${esc(p.cep || '')}" maxlength="9">
-   <input id="pa" placeholder="Rua / avenida" value="${esc(p.street || '')}" required maxlength="120">
-   <div style="display:flex;gap:8px"><input id="pnum" placeholder="Número" value="${esc(p.num || '')}" required maxlength="10" style="width:120px"><input id="pcomp" placeholder="Complemento (opcional)" value="${esc(p.comp || '')}" maxlength="60"></div>
+   <input id="pa" placeholder="Rua / avenida" value="${esc(p.street || '')}" maxlength="120">
+   <div style="display:flex;gap:8px"><input id="pnum" placeholder="Número" value="${esc(p.num || '')}" maxlength="10" style="width:120px"><input id="pcomp" placeholder="Complemento (opcional)" value="${esc(p.comp || '')}" maxlength="60"></div>
    <input id="pb" placeholder="Bairro" value="${esc(p.district || '')}" maxlength="80">
-   <div style="display:flex;gap:8px"><input id="pci" placeholder="Cidade" value="${esc(p.city || '')}" required maxlength="80"><input id="puf" placeholder="UF" value="${esc(p.uf || '')}" required maxlength="2" style="width:80px;text-transform:uppercase"></div>
+   <div style="display:flex;gap:8px"><input id="pci" placeholder="Cidade" value="${esc(p.city || '')}" maxlength="80"><input id="puf" placeholder="UF" value="${esc(p.uf || '')}" maxlength="2" style="width:80px;text-transform:uppercase"></div>
    <div class="muted" style="margin:8px 0 4px">👨‍👩‍👧 Contato de emergência (família)</div>
    <input id="fn" placeholder="Nome do familiar" value="${esc(p.famName || '')}" required maxlength="80">
    <input id="fr" placeholder="Parentesco (ex: esposa, pai, filho)" value="${esc(p.famRel || '')}" maxlength="40">

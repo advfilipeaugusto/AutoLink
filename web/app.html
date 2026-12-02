@@ -71,7 +71,7 @@ input:focus{border-color:var(--or)}input::placeholder{color:#6b6b73}
 
 #menu{color:var(--tx)!important}
 #drawer{position:fixed;inset:0;z-index:25}#drawer .dbg{position:absolute;inset:0;background:#0009;animation:fi .2s}
-#drawer aside{position:absolute;top:0;bottom:0;left:0;width:82%;max-width:320px;background:var(--card);border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 16px) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;animation:si .22s}
+#drawer aside{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;position:absolute;top:0;bottom:0;left:0;width:82%;max-width:320px;background:var(--card);border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 16px) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;animation:si .22s}
 @keyframes si{from{transform:translateX(-100%)}}@keyframes fi{from{opacity:0}}
 .dh{display:flex;gap:12px;align-items:center;padding:4px 18px 18px;border-bottom:1px solid var(--line);margin-bottom:8px}.dh img{width:44px;height:44px;border-radius:12px}.dh b{font-size:20px}
 .di{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:var(--tx);font-size:16px;font-weight:600;padding:14px 18px;text-align:left}.di svg{width:22px;height:22px;color:var(--mut)}.di:active{background:var(--card2)}
@@ -146,6 +146,11 @@ header img.fi{height:24px;width:auto;border-radius:0;display:block}
 .fbox{padding:12px;border-color:#FF6B0055;background:linear-gradient(160deg,#ff6b0014,transparent 60%),var(--card)}.fbox h2{margin:0 0 10px}
 #newsH.card{padding:12px;border-color:#3b82f655}#newsH h2{margin:0 0 10px}.ngr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ngr .news{flex-direction:column;align-items:flex-start;gap:6px;margin:0;background:var(--card2);padding:10px}.ngr .news .ni{width:auto;height:auto;background:none;font-size:18px;justify-content:flex-start}.ngr .news img{width:100%;height:70px}
 #m p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}#m p.muted,#m .card p.muted{text-align:left}
+.dtop{display:flex;justify-content:space-around;padding:4px 10px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}.dt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--tx);font:inherit;font-size:13px;padding:6px 8px}.dt svg{width:26px;height:26px}
+.mrow{display:flex;gap:12px;align-items:center;text-align:left}.mrow svg{width:26px;height:26px;flex:none}
+.grid.g2{grid-template-columns:1fr 1fr}.gi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;margin:0}.gi svg{width:24px;height:24px}.gi.lk{border-style:dashed;opacity:.85}
+#needAcc{position:fixed;inset:0;z-index:40}#needAcc .nabg{position:absolute;inset:0;background:#0009}#needAcc .nas{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));max-width:520px;margin:auto;animation:fi .2s}
+#needAcc .nah{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}#needAcc .nai{width:54px;height:54px;border-radius:16px;background:#ff6b0022;display:flex;align-items:center;justify-content:center;margin-bottom:10px}#needAcc .nai svg{width:28px;height:28px}
 </style></head><body>
 <header><button id="menu" aria-label="Menu" style="padding:4px 6px 4px 0;position:relative"><span class="rdot" id="menuDot" hidden style="position:absolute;top:0;right:2px"></span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="back" hidden aria-label="Voltar" style="font-size:34px;line-height:1;padding:0 8px 4px 2px;font-weight:400">‹</button><div class="brand"><div class="t">Auto<span>Link</span></div><img class="lc lcw" src="logo-car-white.png" alt=""><img class="lc lcb" src="logo-car.png" alt=""></div><span style="flex:1"></span><button id="famI" hidden aria-label="Família" style="padding:4px 6px;position:relative"><img class="fi lcw" src="fam-white.png" alt=""><img class="fi lcb" src="fam-black.png" alt=""></button><button id="srch" hidden aria-label="Buscar" style="color:var(--tx);padding:4px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="bell" hidden aria-label="Notificações" style="position:relative;color:var(--tx);padding:4px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="nb" id="bellN"></span></button><button id="out" hidden>Sair</button></header>
 <main id="m"></main>
@@ -207,7 +212,7 @@ function tabs(view,arg){const t=document.getElementById('tabs');if(!S||!TOP().in
    +B('home','home','Início')+B('garage','car','Garagem')+`<button class="scan" data-t="scan" aria-label="Escanear QR"><span>${ic('scan','#111',2.4)}</span></button>`+B('mercado','store','Mercado')+B('comunidade','users','Comunidade')+'</div>';
   t.querySelector('#adb').onclick=()=>go(Advertise);
   t.querySelector('#adb svg').style.cssText='width:28px;height:28px;flex:none';
-  t.querySelectorAll('.trow button').forEach(b=>b.onclick=()=>{const k=b.dataset.t;k==='scan'?startScan():k==='home'?go(Home):k==='garage'?go(Garage):go(Soon,k);});}
+  t.querySelectorAll('.trow button').forEach(b=>b.onclick=()=>{const k=b.dataset.t;!S&&k!=='home'?needAccount():k==='scan'?startScan():k==='home'?go(S?Home:GuestHome):k==='garage'?go(Garage):go(Soon,k);});}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}
 const SOON='🚧 Funcionalidade em construção. Em breve!';
 function Soon(k){
@@ -225,7 +230,7 @@ out.onclick=()=>{if(confirm('Sair da conta?')){S=null;store.set(null);stack.leng
 function Auth(mode='signin'){
   stack.length=0;back.hidden=true;out.hidden=true;
   const title={signin:'Entrar',signup:'Criar conta',reset:'Recuperar senha'}[mode];
-  setTimeout(()=>{if(!document.getElementById('toSite')){m.insertAdjacentHTML('afterbegin','<a id="toSite" href="../index.html" class="chip" style="display:inline-block;text-decoration:none;margin-bottom:6px">✕ Voltar ao site</a>');}},0);
+  setTimeout(()=>{if(!document.getElementById('toSite')){m.insertAdjacentHTML('afterbegin','<button id="toSite" class="chip" style="margin-bottom:6px">‹ Continuar como visitante</button>');document.getElementById('toSite').onclick=()=>go(GuestHome);}},0);
   m.innerHTML=`<div class="logo-big"><div class="t" style="font-size:32px;font-weight:900;margin-bottom:8px">Auto<span style="color:var(--or)">Link</span></div><img class="lcw" src="logo-car-white.png" alt=""><img class="lcb" src="logo-car.png" alt=""></div><h2 style="text-align:center;font-size:24px">${title}</h2>
   <form id="f"><input id="e" type="email" placeholder="E-mail" autocomplete="email" autocapitalize="off" required>
   ${mode!=='reset'?`<input id="p" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="${mode==='signup'?'new-password':'current-password'}" required>`:''}
@@ -481,34 +486,76 @@ function handleQR(text){try{const u=new URL(text);const here=new URL('./',locati
 function theme(t){if(t)try{localStorage.setItem('al_theme',t)}catch(e){};const cur=(()=>{try{return localStorage.getItem('al_theme')}catch(e){}})()||'dark';
   if(cur==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;
   document.querySelector('meta[name=theme-color]').content=cur==='light'?'#ffffff':'#0b0b0c';return cur;}
-function openMenu(){const d=document.getElementById('drawer');d.hidden=false;lockPage(true);document.getElementById('dEmail').textContent=S?.email||'Não conectado';drawAvatar();
-  const cur=theme();const I=(k,i,l,x='')=>`<button class="di" data-k="${k}">${ic(i)}<span>${l}</span>${x}</button>`;
-  document.getElementById('dItems').innerHTML=I('home','home','Início')+I('myqr','qr','Meu QR code')
-   +I('buy','tag','Comprar adesivo')+I('plan','shield','Meu plano','<span class="pill">Grátis</span>')
-   +I('ads','mega','Quero anunciar no AutoLink')+I('sell','store','Quero vender no AutoLink')+I('share','users','Indicar o AutoLink')
-   +I('profile','users','Meus dados')+I('manual','doc','Manual e tutorial')+I('help','msg','Central de ajuda',HELP_UNREAD?'<span class="rdot"></span>':'')+I('terms','doc','Termos e privacidade')
-   +I('acc','users','Acessibilidade','<span class="pill" style="background:#3a3a40;color:var(--mut)">Em breve</span>')+I('config','wrench','Configurações')
-   +`<div class="dacc">${S?`<div class="muted">Conectado como</div><b>${esc(S.email||'')}</b><button class="chip" id="dOut" style="margin-top:10px">Sair da conta</button>`:''}</div>`;
-  d.querySelectorAll('.di').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
-    if(k==='theme'){theme(cur==='light'?'dark':'light');return openMenu();}
+function openMenu(){const d=document.getElementById('drawer');d.hidden=false;lockPage(true);document.getElementById('dEmail').textContent=S?.email||'';drawAvatar();
+  const I=(k,i,l,x='')=>`<button class="di" data-k="${k}">${ic(i)}<span>${l}</span>${x}</button>`;
+  const T=(k,i,l)=>`<button class="dt" data-k="${k}">${ic(i)}<span>${l}</span></button>`;
+  document.getElementById('dItems').innerHTML=(S?`<div class="dtop">${T('profile','users','Meus dados')}${T('config','wrench','Ajustes')}${T('notif','bell','Avisos')}</div>`
+     :`<div style="padding:4px 18px 14px"><button class="btn" data-k="login" style="margin:0">Entrar ou criar conta</button></div>`)
+   +I('home','home','Início')+I('myqr','qr','Meu QR code')+I('plan','shield','Planos','<span class="pill">Grátis</span>')
+   +I('anv','mega','Anunciar e vender')+I('more','store','Mais funcionalidades')
+   +I('help','msg','Central de ajuda',HELP_UNREAD?'<span class="rdot"></span>':'')+I('terms','doc','Termos e privacidade')+I('config','wrench','Configurações')
+   +`<div class="dacc">${S?`<button class="chip" id="dOut">Sair da conta</button>`:''}</div>`;
+  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
     d.hidden=true;lockPage(false);
-    if(k==='config')return go(Settings);
-    if(k==='acc')return toast('🚧 Acessibilidade: em construção. Em breve!');
-    if(k==='myqr')return go(MyQR);
-    if(k==='buy')return go(BuySticker);
-    if(k==='tour')return showTour(true);
-    if(k==='manual')return location.href='manual.html';
+    if(k==='login')return Auth('signin');
+    if(k==='home')return go(S?Home:GuestHome);
     if(k==='terms')return location.href='termos.html';
-    if(k==='share'){const u=new URL('app.html',location.href).href,t='Conheça o AutoLink: com um adesivo QR no carro, qualquer pessoa te avisa se seu carro estiver bloqueando uma garagem, com farol aceso e mais. Sem expor seu telefone.';
-      if(navigator.share)navigator.share({title:'AutoLink',text:t,url:u}).catch(()=>{});else{navigator.clipboard?.writeText(t+' '+u);toast('Link copiado! Cole e envie para seus amigos.');}return;}
-    if(!S)return;
-    if(k==='home')return go(Home);
+    if(k==='plan')return go(Plan);
+    if(k==='anv')return go(AnunciarVender);
+    if(k==='more')return go(MaisFuncoes);
+    if(!S)return needAccount();
+    if(k==='config')return go(Settings);
+    if(k==='myqr')return go(MyQR);
     if(k==='profile')return loadProfile().then(()=>go(ProfileForm,{}));
     if(k==='notif')return askNotif();
-    if(k==='plan')go(Plan);if(k==='ads')go(Advertise);if(k==='sell')go(Advertise,'sell');if(k==='help')go(Help);});
+    if(k==='help')return go(Help);});
   const o=document.getElementById('dOut');if(o)o.onclick=()=>{d.hidden=true;lockPage(false);out.onclick();};
   d.querySelector('.dbg').onclick=()=>{d.hidden=true;lockPage(false);};}
-function lockPage(on){document.documentElement.style.overflow=document.body.style.overflow=on?'hidden':'';document.body.style.touchAction=on?'none':'';}
+function AnunciarVender(){
+  m.innerHTML=`<h2>Anunciar e vender</h2><p class="muted">Divulgue sua empresa ou venda para motoristas da sua região.</p>
+   <button class="card mrow" data-a="ads">${ic('mega')}<div><b>Anunciar no AutoLink</b><div class="muted">Oficinas, autopeças, lava-jatos, seguros</div></div></button>
+   <button class="card mrow" data-a="sell">${ic('store')}<div><b>Vender no Mercado</b><div class="muted">Pessoa física ou lojista</div></div></button>
+   <button class="card mrow" data-a="comp">${ic('building')}<div><b>Empresas e frotas</b><div class="muted">Adesivos para a frota e "Como estou dirigindo?"</div></div></button>`;
+  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(!S)return needAccount();a==='ads'?go(Advertise):a==='sell'?go(Advertise,'sell'):go(Company);});}
+function MaisFuncoes(){
+  m.innerHTML=`<h2>Mais funcionalidades</h2>
+   <button class="card mrow" data-a="buy">${ic('tag')}<div><b>Comprar adesivo</b><div class="muted">Novo ou reposição</div></div></button>
+   <button class="card mrow" data-a="manual">${ic('doc')}<div><b>Manual e tutorial</b><div class="muted">Como usar cada função</div></div></button>
+   <button class="card mrow" data-a="share">${ic('users')}<div><b>Indicar o AutoLink</b><div class="muted">Mande para amigos e família</div></div></button>
+   <button class="card mrow" data-a="proc">${ic('eye')}<div><b>Veículos procurados</b><div class="muted">E "Achei um carro roubado"</div></div></button>
+   <button class="card mrow" data-a="acc">${ic('users')}<div><b>Acessibilidade</b><div class="muted">Em breve</div></div></button>`;
+  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+    if(a==='manual')return location.href='manual.html';if(a==='proc')return location.href='procurados.html';if(a==='acc')return toast('Acessibilidade: em breve.');
+    if(a==='share'){const u=new URL('app.html',location.href).href,t='Conheça o AutoLink: com um adesivo QR no carro, qualquer pessoa te avisa se seu carro estiver bloqueando uma garagem, com farol aceso e mais. Sem expor seu telefone.';
+      if(navigator.share)navigator.share({title:'AutoLink',text:t,url:u}).catch(()=>{});else{navigator.clipboard?.writeText(t+' '+u);toast('Link copiado!');}return;}
+    if(!S)return needAccount();go(BuySticker);});}
+function needAccount(msg){let d=document.getElementById('needAcc');if(d)d.remove();d=document.createElement('div');d.id='needAcc';
+  d.innerHTML=`<div class="nabg"></div><div class="nas"><div class="nah"></div><div class="nai">${ic('shield')}</div><b style="font-size:21px">${msg||'Crie sua conta para usar isso'}</b>
+   <p class="muted" style="margin:6px 0 14px">Leva 1 minuto. Seus dados ficam protegidos e o endereço só é pedido se você precisar de um adesivo de reposição.</p>
+   <button class="btn" id="naS" style="margin:0 0 8px">Criar conta grátis</button><button class="btn" id="naL" style="margin:0 0 8px;background:var(--card2);color:var(--tx);box-shadow:none">Já tenho conta: entrar</button><button class="link" id="naX">Agora não</button></div>`;
+  document.body.appendChild(d);const x=()=>d.remove();d.querySelector('.nabg').onclick=x;d.querySelector('#naX').onclick=x;
+  d.querySelector('#naS').onclick=()=>{x();Auth('signup');};d.querySelector('#naL').onclick=()=>{x();Auth('signin');};}
+function GuestHome(){
+  m.innerHTML=`<div class="hero" style="margin-top:6px"><div class="lbl">Bem-vindo</div><div class="nm" style="font-size:24px;line-height:1.2">Seu carro conectado com você</div>
+   <div class="muted" style="margin-top:6px">Explore o app à vontade. Quando quiser ativar seu adesivo, crie sua conta.</div>
+   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="gS" style="width:auto;margin:0;padding:12px 16px">Criar conta grátis</button><button class="chip" id="gT">Ver tutorial</button></div></div>
+   <h2>Livre para ver</h2><div class="grid g2">
+    <button class="card gi" data-g="proc">${ic('eye')}<b>Veículos procurados</b><span class="muted">e "Achei um carro"</span></button>
+    <button class="card gi" data-g="news">${ic('doc')}<b>Notícias</b><span class="muted">Mundo automotivo</span></button>
+    <button class="card gi" data-g="plan">${ic('shield')}<b>Planos</b><span class="muted">Sem mensalidade no kit</span></button>
+    <button class="card gi" data-g="manual">${ic('play')}<b>Como funciona</b><span class="muted">Manual e tutorial</span></button></div>
+   <h2>Com a sua conta</h2><div class="grid g2">
+    <button class="card gi lk" data-g="x">${ic('qr')}<b>Ativar adesivo</b><span class="muted">Entre para usar</span></button>
+    <button class="card gi lk" data-g="x">${ic('msg')}<b>Conversas</b><span class="muted">Entre para usar</span></button>
+    <button class="card gi lk" data-g="x">${ic('carsearch')}<b>Roubo ou furto</b><span class="muted">Entre para usar</span></button>
+    <button class="card gi lk" data-g="x">${ic('users')}<b>Compartilhar carro</b><span class="muted">Entre para usar</span></button></div>
+   <div id="newsH"></div>`;
+  $('#gS').onclick=()=>Auth('signup');$('#gT').onclick=()=>showTour(true);
+  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;
+    if(g==='proc')return location.href='procurados.html';if(g==='news')return go(News);if(g==='plan')return go(Plan);if(g==='manual')return location.href='manual.html';
+    needAccount(b.querySelector('b').textContent==='Ativar adesivo'?'Crie sua conta para ativar o adesivo':null);});
+  try{newsHome();}catch(e){}}
+function lockPage(on){document.documentElement.style.overflow=document.body.style.overflow=on?'hidden':'';document.body.style.touchAction='';}
 function Plan(){
   m.innerHTML=`<h2>Meu plano</h2>
   <div class="hero"><div class="lbl">Plano atual</div><div class="nm">Grátis</div><div class="pl">Todas as funções de segurança · com anúncios</div></div>
@@ -607,5 +654,5 @@ theme();applyPrefs();
   try{await refresh();}catch(e){}
   const act=new URLSearchParams(location.search).get('activate');if(act){sessionStorage.setItem('al_activate',act.toUpperCase());history.replaceState(null,'','app.html');}
   if(new URLSearchParams(location.search).get('tour')==='1'){history.replaceState(null,'','app.html');setTimeout(()=>{try{showTour(true)}catch(e){}},1800);}
-  S?gateProfile():Auth('signin');})();
+  S?gateProfile():go(GuestHome);})();
 </script></body></html>
