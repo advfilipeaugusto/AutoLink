@@ -151,6 +151,7 @@ header img.fi{height:24px;width:auto;border-radius:0;display:block}
 .grid.g2{grid-template-columns:1fr 1fr}.gi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;margin:0}.gi svg{width:24px;height:24px}.gi.lk{border-style:dashed;opacity:.85}
 #needAcc{position:fixed;inset:0;z-index:40}#needAcc .nabg{position:absolute;inset:0;background:#0009}#needAcc .nas{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));max-width:520px;margin:auto;animation:fi .2s}
 #needAcc .nah{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}#needAcc .nai{width:54px;height:54px;border-radius:16px;background:#ff6b0022;display:flex;align-items:center;justify-content:center;margin-bottom:10px}#needAcc .nai svg{width:28px;height:28px}
+.sk{display:flex;flex-direction:column;gap:10px;margin:8px 0}.sk i{display:block;height:64px;border-radius:14px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:skm 1.2s infinite linear}.hero.sk{background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:skm 1.2s infinite linear}@keyframes skm{to{background-position:-200% 0}}
 </style></head><body>
 <header><button id="menu" aria-label="Menu" style="padding:4px 6px 4px 0;position:relative"><span class="rdot" id="menuDot" hidden style="position:absolute;top:0;right:2px"></span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="back" hidden aria-label="Voltar" style="font-size:34px;line-height:1;padding:0 8px 4px 2px;font-weight:400">‹</button><div class="brand"><div class="t">Auto<span>Link</span></div><img class="lc lcw" src="logo-car-white.png" alt=""><img class="lc lcb" src="logo-car.png" alt=""></div><span style="flex:1"></span><button id="famI" hidden aria-label="Família" style="padding:4px 6px;position:relative"><img class="fi lcw" src="fam-white.png" alt=""><img class="fi lcb" src="fam-black.png" alt=""></button><button id="srch" hidden aria-label="Buscar" style="color:var(--tx);padding:4px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="bell" hidden aria-label="Notificações" style="position:relative;color:var(--tx);padding:4px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="nb" id="bellN"></span></button><button id="out" hidden>Sair</button></header>
 <main id="m"></main>
@@ -187,10 +188,17 @@ const enc=v=>typeof v==='boolean'?{booleanValue:v}:v instanceof Date?{timestampV
 const dec=f=>'arrayValue' in f?(f.arrayValue.values||[]).map(dec):'integerValue' in f?+f.integerValue:'booleanValue' in f?f.booleanValue:'timestampValue' in f?new Date(f.timestampValue):'nullValue' in f?null:f.stringValue;
 const fields=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,enc(v)]));
 const unpack=d=>({id:d.name.split('/').pop(),...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,dec(v)]))});
+const APIC=new Map();
 async function api(path,method='GET',body){
-  if(Date.now()>S.exp)await refresh();
-  const r=await fetch(BASE+path,{method,headers:{Authorization:'Bearer '+S.token,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
-  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||JSON.stringify(j));return j;}
+  const rd=method==='GET'||(method==='POST'&&/:runQuery$/.test(path));
+  if(!rd)APIC.clear();
+  const key=rd?method+path+(body?JSON.stringify(body):''):null,hit=key&&APIC.get(key);
+  if(hit&&Date.now()-hit.t<2500)return hit.p;
+  const p=(async()=>{if(Date.now()>S.exp)await refresh();
+    const r=await fetch(BASE+path,{method,headers:{Authorization:'Bearer '+S.token,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||JSON.stringify(j));return j;})();
+  if(key){APIC.set(key,{t:Date.now(),p});p.catch(()=>APIC.delete(key));if(APIC.size>200)APIC.clear();}
+  return p;}
 const add=async(col,data)=>unpack(await api('/'+col,'POST',{fields:fields(data)}));
 const update=(path,data)=>api('/'+path+'?'+Object.keys(data).map(k=>'updateMask.fieldPaths='+k).join('&'),'PATCH',{fields:fields(data)});
 async function find(col,filters,order,parent=''){
@@ -255,12 +263,12 @@ function installTip(){
 }
 
 function Home(){
-  m.innerHTML=`<div id="danger"></div><div id="hero"><div class="hero"><div class="muted">Carregando...</div></div></div>
+  m.innerHTML=`<div id="danger"></div><div id="hero"><div class="hero sk" style="height:150px"></div></div>
   <div id="awTimer"></div><div id="xtra"></div>
   <h2>🚨 Alertas na minha região <button class="link" id="raAll" style="display:inline;width:auto;margin:0 0 0 6px;font-size:14px">ver todos ›</button></h2><div id="rmap"></div>
   <div class="card fbox"><h2>🧩 Funcionalidades</h2><div class="grid">
    ${[['alerta','siren','Criar|alerta','#ef4444'],['acid','img:ic-crash.png','Avisar|acidente'],['hist','clock','Meu|histórico'],['meucarro','car','Meu|carro'],['perdi','carsearch','Roubo|ou furto','#f59e0b'],['fam','img:ic-fam.png','Compartilhar|carro'],['park','pin','Onde|estacionei','#f59e0b']]
-     .map(([k,i,l,c])=>`<button class="sc" data-k="${k}"><span class="ic">${i.startsWith('img:')?`<img src="${i.slice(4)}" alt="" style="width:34px;height:34px;object-fit:contain">`:ic(i,c||'#FF6B00')}</span><span class="scl">${l.replace('|','<br>')}</span></button>`).join('')}</div></div>
+     .map(([k,i,l,c])=>`<button class="sc" data-k="${k}"><span class="ic">${i.startsWith('img:')?`<img loading="lazy" decoding="async" src="${i.slice(4)}" alt="" style="width:34px;height:34px;object-fit:contain">`:ic(i,c||'#FF6B00')}</span><span class="scl">${l.replace('|','<br>')}</span></button>`).join('')}</div></div>
   <button class="card bx" id="bizC" style="--k:#FF6B00;margin-top:16px"><h2 style="margin:0 0 10px;text-align:left">🏢 Empresas e frotas</h2><div class="bxg"><span>🚚<br>Adesivos para a frota</span><span>⭐<br>Como estou dirigindo?</span><span>📊<br>Avaliações dos motoristas</span><span>🧾<br>Planos e preços</span></div><div class="bxf">Entrar na área da empresa ›</div></button>
   <button class="card bx" id="selC" style="--k:#22c55e"><h2 style="margin:0 0 10px;text-align:left">🛍️ Lojistas e vendedores</h2><div class="bxg"><span>🏪<br>Sua loja no Mercado</span><span>📦<br>Cadastre produtos</span><span>🚗<br>Venda seu carro ou peças</span><span>🧾<br>Planos e preços</span></div><div class="bxf">Entrar na área do lojista ›</div></button>
   <div id="newsH"></div>
@@ -313,7 +321,7 @@ function Home(){
 }
 
 function Garage(){
-  m.innerHTML=`<h2>Minha garagem</h2><div id="cars"><p class="muted">Carregando...</p></div>
+  m.innerHTML=`<h2>Minha garagem</h2><div id="cars"><div class="sk"><i></i><i></i><i></i></div></div>
   <h2>Adicionar carro</h2><form id="f">
   <input id="pl" placeholder="Placa (ex: ABC1D23)" required maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off">
   <div style="display:flex;gap:8px"><input id="mb" placeholder="Marca (ex: Nissan)" required maxlength="30"><input id="mm" placeholder="Modelo (ex: March)" required maxlength="40"></div>
@@ -358,7 +366,7 @@ function Car(car){
    <button class="btn" id="esv" style="margin-top:8px">Salvar dados</button></details>`:''}
   <div class="row" ${car.stickerCode?'':'hidden'}><span>QR ativo (recebendo mensagens)</span><label class="sw"><input type="checkbox" id="act" ${car.active?'checked':''}><span></span></label></div>
   <div id="fam"></div><div id="fleet"></div>
-  <div ${car.stickerCode?'':'hidden'}><h2>Conversas</h2><div id="chats"><p class="muted">Carregando...</p></div></div>
+  <div ${car.stickerCode?'':'hidden'}><h2>Conversas</h2><div id="chats"><div class="sk"><i></i><i></i><i></i></div></div></div>
   <button class="link" id="del" style="color:#d32f2f;margin-top:30px">Apagar este carro</button>`;
   if($('#esv'))$('#esv').onclick=async()=>{const d={brand:$('#eb').value.trim(),model:$('#em').value.trim(),year:$('#ey').value.replace(/\D/g,''),color:$('#ec').value.trim()};
     if(!d.brand||!d.model||d.year.length!==4||!d.color)return alert('Preencha marca, modelo, ano (4 números) e cor.');d.name=$('#en').value.trim()||(d.brand+' '+d.model);
@@ -580,7 +588,7 @@ const FAQ=[['Onde colo o adesivo?','Padrão AutoLink: ao lado direito da placa t
  ['Como funcionam os alertas da região?','Qualquer motorista pode enviar um alerta (incêndio, enchente...). Após análise da equipe, ele aparece para quem estiver a até 300 m.']];
 function Help(){
   m.innerHTML=`<h2>Central de ajuda</h2>${FAQ.map(([q,a])=>`<details class="card faq"><summary><b style="font-size:15px">${q}</b></summary><p class="muted" style="margin:8px 0 0;font-size:14px">${a}</p></details>`).join('')}
-  <h2>Falar com a equipe</h2><div id="tk"><p class="muted">Carregando...</p></div><button class="btn" id="nt">+ Nova mensagem</button>`;
+  <h2>Falar com a equipe</h2><div id="tk"><div class="sk"><i></i><i></i><i></i></div></div><button class="btn" id="nt">+ Nova mensagem</button>`;
   $('#nt').onclick=async()=>{const t=prompt('Escreva sua dúvida ou problema:');if(!t||!t.trim())return;
     try{const now=new Date();const tk=await add('tickets',{protocol:newProtocol(),userId:S.uid,email:S.email||'',status:'open',lastMsg:t.trim(),updatedAt:now,createdAt:now,unreadUser:false});
       await add('tickets/'+tk.id+'/messages',{text:t.trim(),from:'user',at:now});go(Ticket,tk);}catch(e){alert('Erro: '+e.message);}};
@@ -650,7 +658,7 @@ async function nearAlerts(){
 // ---------- Início ----------
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 theme();applyPrefs();
-(async()=>{m.innerHTML='<p class="muted" style="text-align:center;margin-top:40px">Carregando...</p>';
+(async()=>{m.innerHTML='<div class="sk"><i></i><i></i><i></i></div>';
   try{await refresh();}catch(e){}
   const act=new URLSearchParams(location.search).get('activate');if(act){sessionStorage.setItem('al_activate',act.toUpperCase());history.replaceState(null,'','app.html');}
   if(new URLSearchParams(location.search).get('tour')==='1'){history.replaceState(null,'','app.html');setTimeout(()=>{try{showTour(true)}catch(e){}},1800);}

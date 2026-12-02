@@ -183,7 +183,7 @@ function Accident() {
   <textarea id="acd" maxlength="300" placeholder="O que aconteceu? (opcional)"></textarea>
   <div class="card gps"><span style="font-size:22px">📍</span><div style="flex:1"><b style="font-size:15px">Localização</b><div class="muted" id="acg">Toque para incluir onde você está</div></div><button class="chip" id="acl">Incluir</button></div>
   <button class="btn" id="acs">Enviar para a equipe</button>
-  <h2>Meus registros</h2><div id="acl2"><p class="muted">Carregando...</p></div>`;
+  <h2>Meus registros</h2><div id="acl2"><div class="sk"><i></i><i></i><i></i></div></div>`;
   let pos = null; const pics = photoPicker(el('acph'), 'Fotos do acidente (até 3)', true);
   el('acl').onclick = () => { el('acg').textContent = 'Obtendo...'; gps().then(p => { pos = p; el('acg').innerHTML = '<b style="color:#22c55e">📍 Localização incluída ✅</b>'; }).catch(() => { el('acg').textContent = 'Não foi possível pegar o GPS'; }); };
   el('acs').onclick = async () => {
@@ -215,7 +215,7 @@ async function Maint() {
    <input id="mn" placeholder="Observação (ex: oficina, peça)" maxlength="150">
    <div class="muted" style="margin:2px 0 4px">⏰ Lembrar em (opcional)</div><input id="mr" type="date">
    <button class="btn" id="ms">Salvar</button><button class="link" id="mcan" style="display:none">Cancelar edição</button></div>
-  <h2>Histórico</h2><div id="ml"><p class="muted">Carregando...</p></div>`;
+  <h2>Histórico</h2><div id="ml"><div class="sk"><i></i><i></i><i></i></div></div>`;
   let kind = '', editId = null;
   const pick = k => { kind = k; m.querySelectorAll('.mkinds .chip').forEach(b => b.classList.toggle('on', b.dataset.k === k)); m.querySelectorAll('.mkinds .chip').forEach(b => b.style.background = b.dataset.k === k ? 'var(--or)' : ''); el('mko').style.display = k === 'Outro' ? 'block' : 'none'; };
   m.querySelectorAll('.mkinds .chip').forEach(b => b.onclick = () => pick(b.dataset.k));
@@ -258,7 +258,7 @@ async function Docs() {
    <input id="dn" placeholder="Nome (ex: CNH Filipe)" maxlength="60">
    <label class="btn" style="display:block;text-align:center">📎 Escolher arquivo (PDF ou foto)<input type="file" id="df" accept="application/pdf,image/*" hidden></label>
    <p class="muted" id="dst"></p></div>
-  <h2>Meus documentos</h2><div id="dl"><p class="muted">Carregando...</p></div>`;
+  <h2>Meus documentos</h2><div id="dl"><div class="sk"><i></i><i></i><i></i></div></div>`;
   const list = async () => { const l = (await find('docs', [], null, '/owners/' + S.uid)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); const box = el('dl'); if (!box) return;
     box.innerHTML = l.length ? '' : '<p class="muted">Nenhum documento ainda.</p>';
     for (const d of l) { const r = document.createElement('div'); r.className = 'card'; r.style.cssText = 'display:flex;gap:10px;align-items:center';
@@ -297,7 +297,7 @@ async function carExtras(car) { const box = el('fleet'); if (box) box.innerHTML 
 
 // ---------- Meu QR ----------
 async function MyQR() {
-  m.innerHTML = `<h2>Meu QR code</h2><p class="muted">O QR e o código dos adesivos ativos nos seus carros.</p><div id="qrs"><p class="muted">Carregando...</p></div>`;
+  m.innerHTML = `<h2>Meu QR code</h2><p class="muted">O QR e o código dos adesivos ativos nos seus carros.</p><div id="qrs"><div class="sk"><i></i><i></i><i></i></div></div>`;
   const cars = await find('cars', [['ownerId', S.uid]]); const box = el('qrs'); if (!box) return;
   const withQ = cars.filter(c => c.stickerCode);
   if (!withQ.length) { box.innerHTML = `<div class="card">Você ainda não tem adesivo ativado.<p class="muted">Vá em Garagem, toque no carro e em "Ativar adesivo".</p><button class="btn" id="gq">Ir para a Garagem</button></div>`; el('gq').onclick = () => go(Garage); return; }
@@ -347,7 +347,7 @@ function Company() {
    <button class="btn" id="cq" style="margin-top:8px">Quero o AutoLink na minha empresa</button>`;
   m.querySelectorAll('.cf').forEach(b => b.onclick = () => b.dataset.ok ? el('fleetBox').scrollIntoView({ behavior: 'smooth' }) : toast('🚧 ' + b.querySelector('b').textContent + ': em construção. Em breve!'));
   el('cq').onclick = () => go(Advertise, 'company');
-  m.insertAdjacentHTML('beforeend', '<h2 id="fleetBox">🏢 Veículos de empresa</h2><p class="muted">Ligue em cada veículo: quem escanear o adesivo verá "Como estou dirigindo?" e poderá dar nota de 1 a 5.</p><div id="fleetL"><p class="muted">Carregando...</p></div>');
+  m.insertAdjacentHTML('beforeend', '<h2 id="fleetBox">🏢 Veículos de empresa</h2><p class="muted">Ligue em cada veículo: quem escanear o adesivo verá "Como estou dirigindo?" e poderá dar nota de 1 a 5.</p><div id="fleetL"><div class="sk"><i></i><i></i><i></i></div></div>');
   fleetList();
 }
 
@@ -361,7 +361,7 @@ function setUnread(chats) {
 }
 async function refreshUnread(cars) { try { setUnread(await allChats(cars || await allCars())); } catch (e) {} }
 async function Notifs() {
-  m.innerHTML = `<h2>🔔 Notificações</h2><div id="nl"><p class="muted">Carregando...</p></div>`;
+  m.innerHTML = `<h2>🔔 Notificações</h2><div id="nl"><div class="sk"><i></i><i></i><i></i></div></div>`;
   const cars = await allCars(), chats = await allChats(cars);
   setUnread(chats); const box = el('nl'); if (!box) return;
   const items = [];
@@ -472,7 +472,7 @@ async function Replace() {
   <textarea id="rn" maxlength="200" placeholder="Observação (opcional)"></textarea>
   <div class="card" style="border-color:var(--or)"><b>Taxa de reposição: R$ 4,99</b><div class="muted">Inclui o adesivo novo e o envio. O pagamento será combinado pela equipe AutoLink.</div></div>
   <button class="btn" id="rs">Pedir adesivo novo (R$ 4,99)</button>
-  <h2>Meus pedidos</h2><div id="rl"><p class="muted">Carregando...</p></div>`;
+  <h2>Meus pedidos</h2><div id="rl"><div class="sk"><i></i><i></i><i></i></div></div>`;
   let reason = null;
   const cars = (await find('cars', [['ownerId', S.uid]])).filter(c => c.stickerCode);
   el('rc').innerHTML = cars.length ? cars.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.stickerCode)}</option>`).join('') : '<option value="">Nenhum carro com adesivo ativado</option>';
@@ -659,11 +659,11 @@ async function drawName() { const d = el('dName'); if (!d) return; if (S && !PRO
 function photoPicker(box, title, camera) {
   const ph = [];
   const draw = () => {
-    box.innerHTML = `<div class="muted" style="margin:0 0 6px">${title} · ${ph.length}/3</div><div class="pp">${ph.map((p, i) => `<div class="ppi"><img src="${p}" data-v="${i}"><button type="button" data-x="${i}" aria-label="Apagar foto">✕</button></div>`).join('')}
+    box.innerHTML = `<div class="muted" style="margin:0 0 6px">${title} · ${ph.length}/3</div><div class="pp">${ph.map((p, i) => `<div class="ppi"><img loading="lazy" decoding="async" src="${p}" data-v="${i}"><button type="button" data-x="${i}" aria-label="Apagar foto">✕</button></div>`).join('')}
       ${ph.length < 3 ? `<label class="ppa"><span>📷</span><small>Adicionar</small><input type="file" accept="image/*" ${camera ? 'capture="environment"' : ''} hidden></label>` : ''}</div>`;
     const inp = box.querySelector('input'); if (inp) inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { ph.push(await shrinkImage(f, 900, .55)); draw(); } catch (e) { toast('Não foi possível ler a foto'); } };
     box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { if (confirm('Apagar esta foto?')) { ph.splice(+b.dataset.x, 1); draw(); } });
-    box.querySelectorAll('[data-v]').forEach(i => i.onclick = () => { const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<img src="${i.src}"><button type="button">✕ Fechar</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); });
+    box.querySelectorAll('[data-v]').forEach(i => i.onclick = () => { const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<img loading="lazy" decoding="async" src="${i.src}"><button type="button">✕ Fechar</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); });
   };
   draw(); return { get: () => ph.slice() };
 }
@@ -713,7 +713,7 @@ setInterval(checkHelp, 30000); setTimeout(checkHelp, 2500);
 // ---------- Motorista de app (Uber, 99, inDrive) ----------
 // ---------- Pessoas bloqueadas ----------
 async function Blocked() {
-  m.innerHTML = `<h2>🚫 Pessoas bloqueadas</h2><p class="muted">Quem está aqui não consegue mandar mensagens para nenhum dos seus carros. O bloqueio vale para o aparelho da pessoa.</p><div id="bkl"><p class="muted">Carregando...</p></div>`;
+  m.innerHTML = `<h2>🚫 Pessoas bloqueadas</h2><p class="muted">Quem está aqui não consegue mandar mensagens para nenhum dos seus carros. O bloqueio vale para o aparelho da pessoa.</p><div id="bkl"><div class="sk"><i></i><i></i><i></i></div></div>`;
   const [bl, chats] = await Promise.all([find('blocked', [], null, '/owners/' + S.uid).catch(() => []), find('chats', [['ownerId', S.uid]]).catch(() => [])]);
   const box = el('bkl'); if (!box) return;
   if (!bl.length) { box.innerHTML = '<div class="card">✅ Você não bloqueou ninguém.</div>'; return; }
@@ -752,7 +752,7 @@ async function fleetList() {
 // ---------- Família (ícone 👨‍👩‍👧) ----------
 async function Family() {
   m.innerHTML = `<h2>👥 Compartilhar carro</h2><p class="muted">Família, funcionários ou quem mais usa o seu carro: as pessoas convidadas recebem e respondem as mensagens no celular delas.</p>
-   <div id="famCars"><p class="muted">Carregando...</p></div>
+   <div id="famCars"><div class="sk"><i></i><i></i><i></i></div></div>
    <h2>Entrar num carro compartilhado comigo</h2><div class="card"><p class="muted" style="margin-top:0">Peça o código de convite ao dono do carro. O código vale por 2 dias.</p>
    <div style="display:flex;gap:8px"><input id="jc" placeholder="Código (ex: F7K2QX)" maxlength="6" autocapitalize="characters" style="margin:0"><button class="chip" id="jb">Entrar</button></div></div>
    <div id="famShared"></div>`;
@@ -792,8 +792,8 @@ function MyCar() {
 
 // ---------- Alertas da região: lista + meus alertas ----------
 async function RegionAlerts() {
-  m.innerHTML = `<h2>🚨 Alertas da região</h2><p class="muted">Evite estes locais. Toque num alerta para ver no mapa.</p><div id="raL"><p class="muted">Carregando...</p></div>
-   <h2>Meus alertas</h2><div id="raM"><p class="muted">Carregando...</p></div><button class="btn" id="raN" style="margin-top:10px">+ Criar alerta</button>`;
+  m.innerHTML = `<h2>🚨 Alertas da região</h2><p class="muted">Evite estes locais. Toque num alerta para ver no mapa.</p><div id="raL"><div class="sk"><i></i><i></i><i></i></div></div>
+   <h2>Meus alertas</h2><div id="raM"><div class="sk"><i></i><i></i><i></i></div></div><button class="btn" id="raN" style="margin-top:10px">+ Criar alerta</button>`;
   el('raN').onclick = () => go(NewAlert);
   if (!PROFILE) await loadProfile();
   const uf = (PROFILE && PROFILE.uf || '').toUpperCase(), city = (PROFILE && PROFILE.city || '').toLowerCase().trim(), now = Date.now();
@@ -817,7 +817,7 @@ async function Theft() {
   m.innerHTML = `<h2>🚨 Roubo / furto</h2>
    <div class="card"><b>Como funciona</b><p class="muted" style="margin:6px 0 0">1. Você registra o que aconteceu, com fotos e o boletim de ocorrência.<br>2. A equipe AutoLink confere e publica.<br>3. Quem escanear o adesivo do seu carro verá <b>"VEÍCULO ROUBADO"</b> e poderá enviar a localização, anonimamente.<br>4. Você recebe um <b>link</b> para acompanhar de qualquer celular, mesmo se levaram o seu.</p></div>
    <div id="thMine"></div><button class="btn" id="thNew">+ Registrar roubo ou furto</button><a class="btn" href="achei.html" style="display:block;text-align:center;text-decoration:none;background:#ef4444;color:#fff;margin-top:8px">Achei um carro roubado</a><a class="link" href="procurados.html" style="display:block;text-align:center;margin-top:6px">Ver todos os veículos procurados ›</a>
-   <h2>Veículos roubados na região</h2><div id="thPub"><p class="muted">Carregando...</p></div>`;
+   <h2>Veículos roubados na região</h2><div id="thPub"><div class="sk"><i></i><i></i><i></i></div></div>`;
   el('thNew').onclick = () => go(TheftForm);
   try { const mine = (await find('thefts', [['userId', S.uid]])).filter(t => !t.deleted).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const ST = { pending: '⏳ Em análise pela equipe', approved: '🔴 Publicado: as pessoas estão vendo', rejected: '❌ Não aprovado', recovered: '✅ Carro recuperado' };
@@ -832,7 +832,7 @@ async function Theft() {
   } catch (e) {}
   try { const pub = (await find('thefts', [['status', 'approved']])).filter(t => !t.deleted && t.userId !== S.uid);
     el('thPub').innerHTML = pub.length ? pub.map(t => `<a class="card" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit" href="${theftLink(t.id)}" target="_blank">
-      ${t.photo ? `<img src="${t.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:10px">` : '<span style="font-size:30px">🚗</span>'}<div style="flex:1;min-width:0"><b>${esc(t.carName || '')}</b> <span class="muted">${esc(t.color || '')}</span><div class="muted">${esc(t.city || '')}${t.when ? ' · ' + esc(t.when) : ''}</div></div><span style="color:var(--red)">●</span></a>`).join('') : '<p class="muted">Nenhum veículo roubado publicado.</p>';
+      ${t.photo ? `<img loading="lazy" decoding="async" src="${t.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:10px">` : '<span style="font-size:30px">🚗</span>'}<div style="flex:1;min-width:0"><b>${esc(t.carName || '')}</b> <span class="muted">${esc(t.color || '')}</span><div class="muted">${esc(t.city || '')}${t.when ? ' · ' + esc(t.when) : ''}</div></div><span style="color:var(--red)">●</span></a>`).join('') : '<p class="muted">Nenhum veículo roubado publicado.</p>';
   } catch (e) { el('thPub').innerHTML = '<p class="muted">—</p>'; }
 }
 async function TheftForm() {
@@ -867,10 +867,10 @@ async function TheftForm() {
   };
 }
 function photoPicker1(box, title) { let ph = null;
-  const draw = () => { box.innerHTML = `<div class="muted" style="margin:0 0 6px">${title}</div><div class="pp">${ph ? `<div class="ppi"><img src="${ph}"><button type="button" aria-label="Apagar">✕</button></div>` : '<label class="ppa"><span>📷</span><small>Adicionar</small><input type="file" accept="image/*" hidden></label>'}</div>`;
+  const draw = () => { box.innerHTML = `<div class="muted" style="margin:0 0 6px">${title}</div><div class="pp">${ph ? `<div class="ppi"><img loading="lazy" decoding="async" src="${ph}"><button type="button" aria-label="Apagar">✕</button></div>` : '<label class="ppa"><span>📷</span><small>Adicionar</small><input type="file" accept="image/*" hidden></label>'}</div>`;
     const i = box.querySelector('input'); if (i) i.onchange = async () => { if (i.files[0]) { try { ph = await shrinkImage(i.files[0], 1000, .55); draw(); } catch (e) { toast('Não foi possível ler a foto'); } } };
     const x = box.querySelector('.ppi button'); if (x) x.onclick = () => { ph = null; draw(); };
-    const v = box.querySelector('.ppi img'); if (v) v.onclick = () => { const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<img src="${v.src}"><button type="button">✕ Fechar</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); }; };
+    const v = box.querySelector('.ppi img'); if (v) v.onclick = () => { const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<img loading="lazy" decoding="async" src="${v.src}"><button type="button">✕ Fechar</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); }; };
   draw(); return { get: () => ph };
 }
 
@@ -943,7 +943,7 @@ async function loadNews() {
   try { const r = await fetch(BASE + ':runQuery?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'news' }], where: { fieldFilter: { field: { fieldPath: 'published' }, op: 'EQUAL', value: { booleanValue: true } } } } }) });
     const l = (await r.json()).filter(x => x.document).map(x => unpack(x.document)).sort((a, b) => (b.date || 0) - (a.date || 0)); return l.length ? l : NEWS_DEMO; } catch (e) { return NEWS_DEMO; }
 }
-const newsThumb = n => n.photo ? `<img src="${n.photo}" alt="">` : `<span class="ni">${n.img || '📰'}</span>`;
+const newsThumb = n => n.photo ? `<img loading="lazy" decoding="async" src="${n.photo}" alt="">` : `<span class="ni">${n.img || '📰'}</span>`;
 async function newsHome() {
   const box = el('newsH'); if (!box) return; const l = await loadNews(); if (!el('newsH')) return;
   box.className = 'card';
@@ -952,13 +952,13 @@ async function newsHome() {
   el('nAll').onclick = () => go(News); box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => go(Article, l[+b.dataset.n]));
 }
 async function News() {
-  m.innerHTML = `<h2>📰 Notícias</h2><div id="nl"><p class="muted">Carregando...</p></div>`;
+  m.innerHTML = `<h2>📰 Notícias</h2><div id="nl"><div class="sk"><i></i><i></i><i></i></div></div>`;
   const l = await loadNews(); const box = el('nl'); if (!box) return;
   box.innerHTML = l.map((n, i) => `<button class="card news" data-n="${i}">${newsThumb(n)}<div style="min-width:0"><b style="font-size:15px;line-height:1.25;display:block">${esc(n.title)}</b><div class="muted">${esc(n.summary || '')}</div><div class="muted" style="font-size:12px">${n.date ? new Date(n.date).toLocaleDateString('pt-BR') : ''}</div></div></button>`).join('');
   box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => go(Article, l[+b.dataset.n]));
 }
 function Article(n) {
-  m.innerHTML = `${n.photo ? `<img src="${n.photo}" style="width:100%;border-radius:16px;margin-top:10px">` : `<div style="font-size:64px;text-align:center;margin-top:10px">${n.img || '📰'}</div>`}
+  m.innerHTML = `${n.photo ? `<img loading="lazy" decoding="async" src="${n.photo}" style="width:100%;border-radius:16px;margin-top:10px">` : `<div style="font-size:64px;text-align:center;margin-top:10px">${n.img || '📰'}</div>`}
    <h2 style="font-size:22px;line-height:1.25">${esc(n.title)}</h2><div class="muted">${n.date ? new Date(n.date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : ''}</div>
    ${n.summary ? `<p style="font-weight:700;line-height:1.5">${esc(n.summary)}</p>` : ''}<div style="white-space:pre-wrap;line-height:1.65;font-size:16px">${esc(n.body || '')}</div>
    <button class="chip" id="nSh" style="margin-top:16px">Compartilhar</button>`;
