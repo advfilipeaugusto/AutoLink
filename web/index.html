@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://viacep.com.br https://ntfy.sh; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Auto Link</title><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="icon" href="icon3-192.png"><link rel="apple-touch-icon" href="icon3-180.png"><meta name="theme-color" content="#111111"><style>
 body{margin:0;font-family:system-ui,sans-serif;background:#f5f5f5;color:#111}header{background:#111;color:#fff;padding:12px 16px;font-size:22px;font-weight:900;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}header img{width:36px;height:36px;border-radius:9px}header span{color:#FF6B00}
 main{padding:16px;max-width:520px;margin:auto}.q{display:block;width:100%;padding:14px;margin:8px 0;border:2px solid #111;border-radius:12px;background:#fff;color:#111;font-size:16px;font-weight:600;text-align:left}.q:active{background:#FF6B00}
@@ -140,7 +140,7 @@ function stolenView(){
 }
 function vName(){const a=document.getElementById('anon'),n=document.getElementById('vname');return a&&!a.checked&&n?n.value.trim():'';}
 function vPhone(){const a=document.getElementById('anon'),n=document.getElementById('vphone');return a&&!a.checked&&n?n.value.replace(/\D/g,'').slice(0,13):'';}
-function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,760/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.5));};img.onerror=no;img.src=URL.createObjectURL(file);});}
+function shrink(file){if(file&&file.size>25*1024*1024)return Promise.reject(new Error('Foto grande demais'));return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{if(img.width*img.height>60e6)return no(new Error('Imagem grande demais'));const k=Math.min(1,760/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.5));};img.onerror=no;img.src=URL.createObjectURL(file);});}
 function medShow(f){
   const left=Math.max(0,new Date(f.expiresAt)-new Date()),h=Math.floor(left/36e5),mi=Math.floor(left%36e5/6e4),fam=String(f.famPhone||'').replace(/\D/g,'');
   app.innerHTML=`<h2>Ficha médica</h2><div style="font-size:13px;color:#b45309;font-weight:700">Liberada pela equipe AutoLink · expira em ${h}h ${mi}min</div>
@@ -159,29 +159,6 @@ function medTeam(){
     try{await api('/medAccess?documentId='+car.id+'_'+S.uid,'POST',{fields:fields({carId:car.id,by:S.uid,name:v('tn'),cpf,wa:w,at:new Date()})}).catch(()=>{});
       medShow(unpack(await api('/medOpen/'+car.id)));}
     catch(err){alert('Não foi possível abrir a ficha. Ela pode ter expirado.');b.disabled=false;b.textContent='Sou da equipe: ver ficha';}};
-}
-function medForm(){
-  const T=['Médico (CRM)','Enfermeiro (COREN)','Socorrista SAMU','Bombeiro','Policial','Outro profissional de saúde'];
-  const I='width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;font:inherit;margin-bottom:8px';
-  app.innerHTML=`<h2>Pedido de ficha médica</h2><p>Se o dono deste carro cadastrou uma ficha médica (tipo sanguíneo, alergias, doenças), a <b>equipe AutoLink</b> confere sua identificação e <b>liga para você</b> com as informações.</p>
-   <p style="background:#fee2e2;border:1px solid #ef4444;border-radius:12px;padding:10px 12px;font-size:14px">Ligue <b>192 (SAMU)</b> ou <b>193 (Bombeiros)</b> antes de tudo. Os dados nunca aparecem nesta tela.</p>
-   <input id="mn" placeholder="Seu nome completo" maxlength="100" style="${I}"><input id="mc" placeholder="Seu CPF" inputmode="numeric" maxlength="14" style="${I}">
-   <select id="mt" style="${I}">${T.map(x=>`<option>${x}</option>`).join('')}</select>
-   <input id="mr" placeholder="Registro profissional, se tiver (ex: CRM 123456/SP)" maxlength="40" style="${I}"><input id="mp" placeholder="Seu WhatsApp com DDD (você recebe a ficha por ele)" inputmode="tel" maxlength="20" style="${I}">
-   <textarea id="mw" maxlength="300" placeholder="Onde você está e o que aconteceu?" style="${I};min-height:70px"></textarea><button type="button" class="q" id="mloc" style="width:100%;margin-bottom:8px">Incluir minha localização</button>
-   <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:10px"><input type="checkbox" id="mk" style="width:20px;height:20px;flex:none"> Declaro que as informações são verdadeiras e que usarei os dados só para o atendimento. Falsa identidade é crime.</label>
-   <button class="s" id="ms" style="width:100%;padding:14px">Enviar pedido à equipe AutoLink</button>`;
-  window._mpos=null;document.getElementById('mloc').onclick=e=>{e.target.textContent='Obtendo localização...';navigator.geolocation.getCurrentPosition(p=>{_mpos=p.coords;e.target.textContent='Localização incluída ✅';},()=>{e.target.textContent='Não foi possível pegar a localização';},{enableHighAccuracy:true,timeout:15000});};
-  document.getElementById('ms').onclick=async e=>{const v=id=>document.getElementById(id).value.trim(),cpf=v('mc').replace(/\D/g,''),tel=v('mp').replace(/\D/g,'');
-    if(v('mn').length<2)return alert('Digite seu nome.');
-    if(cpf.length!==11)return alert('O CPF precisa ter 11 números.');
-    if(tel.length<10||tel.length>13)return alert('Digite o telefone com DDD (ex: 98 98430-2999).');
-    if(!v('mw'))return alert('Conte rapidamente o que aconteceu.');
-    if(!document.getElementById('mk').checked)return alert('Marque a declaração para continuar.');
-    const b=e.target;b.disabled=true;b.textContent='Enviando...';
-    try{await api('/medRequests','POST',{fields:fields({...(window._mpos?{lat:String(_mpos.latitude),lng:String(_mpos.longitude)}:{}),carId:car.id,carName:car.name||'',ownerId:car.ownerId||'',authorId:S.uid,name:v('mn'),cpf,kind:v('mt'),reg:v('mr'),phone:tel,where:v('mw'),status:'pending',createdAt:new Date()})});
-      app.innerHTML='<div class="okb">✅ <b>Pedido enviado!</b> A equipe AutoLink vai conferir seus dados. Quando a ficha for liberada, você recebe o link no seu WhatsApp. Continue o atendimento e, se precisar, ligue 192.</div>';}
-    catch(err){alert('Não foi possível enviar: '+err.message);b.disabled=false;b.textContent='Enviar pedido à equipe AutoLink';}};
 }
 function accidentForm(){const ph=[];let pos=null;
   const I='width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;font:inherit;margin-bottom:8px';

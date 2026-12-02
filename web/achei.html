@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://viacep.com.br https://ntfy.sh; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Achei um carro roubado · AutoLink</title>
 <link rel="icon" href="icon3-192.png">
@@ -40,7 +40,7 @@ const enc=v=>v instanceof Date?{timestampValue:v.toISOString()}:{stringValue:Str
 $('pl').value=(new URLSearchParams(location.search).get('plate')||'').toUpperCase();
 $('anon').onchange=e=>{$('idf').style.display=e.target.checked?'none':'block';};
 $('loc').onclick=e=>{e.target.textContent='Obtendo localização...';navigator.geolocation.getCurrentPosition(p=>{pos=p.coords;e.target.textContent='Localização incluída ✓';},()=>{e.target.textContent='Não foi possível pegar a localização';},{enableHighAccuracy:true,timeout:15000});};
-$('phi').onchange=()=>{const f=$('phi').files[0];if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.55);$('ph').innerHTML='<img src="'+photo+'" alt="">';};img.src=URL.createObjectURL(f);};
+$('phi').onchange=()=>{const f=$('phi').files[0];if(!f)return;if(f.size>25*1024*1024)return alert('Foto grande demais. Escolha outra.');const img=new Image();img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.55);$('ph').innerHTML='<img src="'+photo+'" alt="">';};img.src=URL.createObjectURL(f);};
 $('go').onclick=async e=>{
   const plate=$('pl').value.toUpperCase().replace(/[^A-Z0-9]/g,''),anon=$('anon').checked,wa=$('wa').value.replace(/\D/g,'');
   if(plate.length<7)return alert('Digite a placa completa.');if(!pos&&!$('nt').value.trim())return alert('Inclua a localização ou conte onde viu o carro.');

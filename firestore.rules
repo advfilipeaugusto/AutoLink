@@ -165,7 +165,8 @@ service cloud.firestore {
     match /cars/{carId} {
       allow get: if true;
       allow list: if resource.data.ownerId == me() || isAdmin() || me() in resource.data.get('members', []);
-      allow create: if request.resource.data.ownerId == me();
+      allow create: if request.resource.data.ownerId == me() && request.resource.data.get('name', '').size() <= 60
+        && request.resource.data.get('plate', '').size() <= 8 && request.resource.data.get('color', '').size() <= 30;
       allow update, delete: if resource.data.ownerId == me() || isAdmin();
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberNames', 'memberUntil', 'joinCode'])
@@ -179,7 +180,8 @@ service cloud.firestore {
       allow update: if request.auth != null && (me() == resource.data.ownerId || isMember(resource.data.carId) ||
         (me() == resource.data.visitorId && resource.data.get('blocked', false) == false && chatOpen(resource.data) &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMsg', 'updatedAt'])));
-      allow create: if request.resource.data.visitorId == me()
+      allow create: if request.resource.data.visitorId == me() && request.resource.data.get('lastMsg', '').size() <= 500
+        && request.resource.data.get('visitorName', '').size() <= 40 && request.resource.data.get('visitorPhone', '').size() <= 13
         && get(/databases/$(db)/documents/cars/$(request.resource.data.carId)).data.ownerId == request.resource.data.ownerId
         && get(/databases/$(db)/documents/cars/$(request.resource.data.carId)).data.active == true
         && !exists(/databases/$(db)/documents/owners/$(request.resource.data.ownerId)/blocked/$(me()))

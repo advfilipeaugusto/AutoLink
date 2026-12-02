@@ -169,7 +169,8 @@ async function homeExtras() {
 
 // ---------- Acidente ----------
 function shrinkImage(file, max = 1100, q = .6) {
-  return new Promise((ok, no) => { const img = new Image(); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+  if (file && file.size > 25 * 1024 * 1024) return Promise.reject(new Error('A foto tem mais de 25 MB. Escolha uma foto menor.'));
+  return new Promise((ok, no) => { const img = new Image(); img.onload = () => { if (img.width * img.height > 60e6) { URL.revokeObjectURL(img.src); return no(new Error('Imagem grande demais.')); } const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas');
     c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', q)); };
     img.onerror = no; img.src = URL.createObjectURL(file); });
 }
@@ -270,6 +271,7 @@ async function Docs() {
   el('df').onchange = async e => {
     const f = e.target.files[0]; if (!f) return; const isImg = /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name);
     if (!isImg && f.size > 10 * 1024 * 1024) { e.target.value = ''; return alert('O PDF tem mais de 10 MB. Tente um arquivo menor.'); }
+    if (!isImg) { const head = new TextDecoder().decode(await f.slice(0, 5).arrayBuffer()); if (head !== '%PDF-') { e.target.value = ''; return alert('Este arquivo não é um PDF válido. Envie um PDF ou uma foto.'); } }
     const st = el('dst'); st.textContent = isImg ? 'Preparando a foto...' : 'Enviando...';
     try {
       const b64 = isImg ? (await shrinkImage(f, 1800, .72)).split(',')[1] : await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
@@ -709,30 +711,6 @@ async function checkHelp() { if (!S) return; try { const l = await find('tickets
 setInterval(checkHelp, 30000); setTimeout(checkHelp, 2500);
 
 // ---------- Motorista de app (Uber, 99, inDrive) ----------
-async function AppDriver() {
-  const cars = (await allCars()).filter(c => !c.shared);
-  m.innerHTML = `<h2>🚕 Motorista de app</h2><p class="muted">Para quem dirige Uber, 99, inDrive ou faz entregas.</p>
-   <div class="card"><b>Como funciona</b><ul style="margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:14px;line-height:1.6">
-    <li>Cole um adesivo AutoLink <b>dentro do carro</b> (atrás do banco do passageiro ou no vidro traseiro, por dentro).</li>
-    <li><b>Passageiro esqueceu algo?</b> Ele escaneia e fala com você sem precisar do seu telefone.</li>
-    <li>Mensagens prontas para passageiros: "Esqueci um objeto no seu carro", "Esqueci meu celular", "Obrigado pela corrida".</li>
-    <li>Ative também o <b>"Como estou dirigindo?"</b> para receber elogios e notas.</li>
-    <li>Seu número continua <b>protegido</b>: o filtro do AutoLink bloqueia pedidos de telefone e mensagens desrespeitosas.</li></ul></div>
-   <h2>Ativar nos meus carros</h2><div id="adl">${cars.length ? '' : '<p class="muted">Cadastre um carro na Garagem primeiro.</p>'}</div>
-   <div class="card"><b>💡 Dicas para motoristas de app</b><ul style="margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:14px;line-height:1.6">
-    <li>Use a <b>Mensagem de ausência</b> quando estiver dirigindo: "Estou em corrida, respondo ao terminar".</li>
-    <li>Registre trocas de óleo e revisões em <b>Manutenção</b>: carro de app roda muito.</li>
-    <li>Guarde CNH, CRLV e seguro em <b>Documentos</b> para fiscalização.</li></ul></div>`;
-  const box = el('adl');
-  for (const c of cars) { const r = document.createElement('div'); r.className = 'card';
-    r.innerHTML = `<b>${esc(c.name)}</b> <span class="muted">${esc(c.plate || '')}</span>
-     <div class="row"><span>🚕 Modo motorista de app</span><label class="sw"><input type="checkbox" data-a ${c.appDriver ? 'checked' : ''}><span></span></label></div>
-     <div class="row"><span>⭐ Como estou dirigindo?</span><label class="sw"><input type="checkbox" data-f ${c.fleet ? 'checked' : ''}><span></span></label></div>`;
-    r.querySelector('[data-a]').onchange = e => update('cars/' + c.id, { appDriver: e.target.checked }).then(() => toast(e.target.checked ? 'Modo motorista de app ativado ✅' : 'Desativado')).catch(err => alert(err.message));
-    r.querySelector('[data-f]').onchange = e => update('cars/' + c.id, { fleet: e.target.checked }).then(() => toast(e.target.checked ? 'Avaliações ativadas ✅' : 'Desativado')).catch(err => alert(err.message));
-    box.appendChild(r); }
-}
-
 // ---------- Pessoas bloqueadas ----------
 async function Blocked() {
   m.innerHTML = `<h2>🚫 Pessoas bloqueadas</h2><p class="muted">Quem está aqui não consegue mandar mensagens para nenhum dos seus carros. O bloqueio vale para o aparelho da pessoa.</p><div id="bkl"><p class="muted">Carregando...</p></div>`;
@@ -805,22 +783,6 @@ function Parked() {
 }
 
 // ---------- SOS família ----------
-async function Sos() {
-  if (!PROFILE) await loadProfile();
-  const p = PROFILE || {}, ph = String(p.famPhone || '').replace(/\D/g, '');
-  m.innerHTML = `<h2>🆘 SOS família</h2><p class="muted">Em uma situação de risco, envie sua localização para o seu contato de emergência pelo WhatsApp.</p>
-   <div class="card">👨‍👩‍👧 Contato de emergência: <b>${esc(p.famName || '—')}</b> ${p.famRel ? '(' + esc(p.famRel) + ')' : ''}<div class="muted">${esc(p.famPhone || 'não cadastrado')}</div></div>
-   <button class="btn" id="sosB" style="background:#ef4444;color:#fff;font-size:20px;padding:22px">🆘 Enviar minha localização</button>
-   <div class="warn">🚨 Em perigo real, ligue <b>190 (Polícia)</b>, <b>192 (SAMU)</b> ou <b>193 (Bombeiros)</b>.</div>
-   <button class="link" id="sosE">Alterar contato de emergência</button>`;
-  el('sosE').onclick = () => go(ProfileForm, {});
-  el('sosB').onclick = () => { if (ph.length < 10) return alert('Cadastre o telefone do seu contato de emergência em Meus dados.');
-    el('sosB').textContent = 'Obtendo localização...';
-    gps().then(g => { const msg = `🆘 ${p.name ? p.name.split(' ')[0] : 'Seu familiar'} precisa de ajuda! Localização agora: https://www.google.com/maps?q=${g.lat},${g.lng} (enviado pelo AutoLink)`;
-      location.href = 'https://wa.me/55' + ph.replace(/^55/, '') + '?text=' + encodeURIComponent(msg); })
-    .catch(() => { const msg = `🆘 ${p.name ? p.name.split(' ')[0] : 'Seu familiar'} precisa de ajuda! (não foi possível enviar a localização)`; location.href = 'https://wa.me/55' + ph.replace(/^55/, '') + '?text=' + encodeURIComponent(msg); }); };
-}
-
 // ---------- Meu carro: manutenção, documentos e calendário ----------
 function MyCar() {
   const C = [['🔧', 'Manutenção', 'Revisões, trocas e lembretes', () => go(Maint)], ['📄', 'Documentos', 'CNH, CRLV, seguro e notas', () => go(Docs)], ['📅', 'Calendário', 'Rodízio, IPVA e licenciamento', () => go(Calendar)]];
